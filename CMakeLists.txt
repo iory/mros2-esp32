@@ -20,6 +20,7 @@ set(SRCS "mros2/src/mros2.cpp"
         "cmsis-esp32/lwip.c"
         "cmsis-esp32/cmsis-esp.c"
         "platform/wifi/wifi.c"
+        "platform/ethernet/ethernet.c"
         "platform/mros2-platform.cpp"
         )
 
@@ -32,6 +33,7 @@ set(INCS "mros2/include"
         "cmsis-esp32/include"
         "platform"
         "platform/wifi"
+        "platform/ethernet"
         ${CMAKE_SOURCE_DIR}/main
         )
 
@@ -42,7 +44,7 @@ endif()
 idf_component_register(
         SRCS ${SRCS}
         INCLUDE_DIRS ${INCS}
-        REQUIRES nvs_flash esp_wifi)
+        REQUIRES nvs_flash esp_wifi esp_eth esp_netif)
 
 # mros2 and embeddedRTPS need C++17. ESP-IDF v5.1 compiles gnu++2b by
 # default, so this adds no flag there; mros2.h stops a build below C++17.

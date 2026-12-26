@@ -1,0 +1,98 @@
+menu "mros2-esp32"
+
+    choice MROS2_NETWORK
+        prompt "Network interface"
+        default MROS2_NETWORK_WIFI
+        help
+            The interface mros2 brings up and takes its IPv4 address from.
+
+        config MROS2_NETWORK_WIFI
+            bool "Wi-Fi station"
+            help
+                Connect to the access point in platform/wifi/wifi_secrets.h.
+
+        config MROS2_NETWORK_ETHERNET
+            bool "Ethernet"
+            help
+                Use Ethernet and take the address by DHCP. For the ESP32's or
+                ESP32-P4's own MAC with an RMII PHY, or for the OpenCores
+                Ethernet MAC that QEMU emulates.
+    endchoice
+
+    if MROS2_NETWORK_ETHERNET
+
+        choice MROS2_ETH_MAC
+            prompt "Ethernet MAC"
+            default MROS2_ETH_MAC_INTERNAL if SOC_EMAC_SUPPORTED
+            default MROS2_ETH_MAC_OPENETH
+
+            config MROS2_ETH_MAC_INTERNAL
+                bool "Internal EMAC (RMII PHY)"
+                depends on SOC_EMAC_SUPPORTED
+
+            config MROS2_ETH_MAC_OPENETH
+                bool "OpenCores Ethernet MAC (QEMU only)"
+                select ETH_USE_OPENETH
+                help
+                    The MAC that Espressif's QEMU emulates
+                    (-nic user,model=open_eth or -nic tap,model=open_eth).
+                    There is no such MAC on a real chip.
+        endchoice
+
+        if MROS2_ETH_MAC_INTERNAL
+
+            choice MROS2_ETH_PHY
+                prompt "PHY chip"
+                default MROS2_ETH_PHY_IP101
+
+                config MROS2_ETH_PHY_IP101
+                    bool "IP101"
+                config MROS2_ETH_PHY_LAN87XX
+                    bool "LAN87xx"
+                config MROS2_ETH_PHY_RTL8201
+                    bool "RTL8201"
+                config MROS2_ETH_PHY_DP83848
+                    bool "DP83848"
+                config MROS2_ETH_PHY_KSZ80XX
+                    bool "KSZ80xx"
+                config MROS2_ETH_PHY_GENERIC
+                    bool "Generic IEEE 802.3 PHY"
+            endchoice
+
+            config MROS2_ETH_PHY_ADDR
+                int "PHY address"
+                range -1 31
+                default 1
+                help
+                    -1 makes the driver scan the bus for the PHY.
+
+            config MROS2_ETH_PHY_RST_GPIO
+                int "PHY reset GPIO (-1: not connected)"
+                range -1 SOC_GPIO_OUT_RANGE_MAX
+                default 51 if IDF_TARGET_ESP32P4
+                default 5
+
+            config MROS2_ETH_MDC_GPIO
+                int "SMI MDC GPIO"
+                range 0 SOC_GPIO_OUT_RANGE_MAX
+                default 31 if IDF_TARGET_ESP32P4
+                default 23
+
+            config MROS2_ETH_MDIO_GPIO
+                int "SMI MDIO GPIO"
+                range 0 SOC_GPIO_OUT_RANGE_MAX
+                default 52 if IDF_TARGET_ESP32P4
+                default 18
+
+        endif
+
+        config MROS2_ETH_INITIAL_CONNECT_TIMEOUT_MS
+            int "Time to wait for a link and a DHCP address (ms)"
+            default 60000
+            help
+                Startup fails, and mros2 does not start, if no address
+                arrives within this time.
+
+    endif
+
+endmenu

@@ -5,6 +5,10 @@
  *   Therefore, mROS-base org inherits the Public Domain (or CC0) LICENCE for this file from the original file.
  */
 
+#include "sdkconfig.h"
+
+#if CONFIG_MROS2_NETWORK_WIFI
+
 #include "wifi.h"
 
 #include "freertos/FreeRTOS.h"
@@ -220,3 +224,5 @@ uint32_t get_mros2_ip_addr(void)
 {
     return s_startup_failed ? 0 : mros2_ip_addr;
 }
+
+#endif /* CONFIG_MROS2_NETWORK_WIFI */

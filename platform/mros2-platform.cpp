@@ -22,7 +22,12 @@
 #include "mros2-platform.h"
 
 #include "cmsis_os.h"
+#include "sdkconfig.h"
+#if CONFIG_MROS2_NETWORK_ETHERNET
+#include "ethernet.h"
+#else
 #include "wifi.h"
+#endif
 
 
 /*
@@ -30,7 +35,11 @@
  */
 extern "C" esp_err_t mros2_platform_network_connect(void)
 {
+#if CONFIG_MROS2_NETWORK_ETHERNET
+  init_ethernet();
+#else
   init_wifi();
+#endif
   osKernelStart();
 
   /* get mros2 IP address and set it to RTPS */
